@@ -1,0 +1,36 @@
+// src/utils/invoiceHelpers.js
+
+const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+  "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
+  "Seventeen", "Eighteen", "Nineteen"];
+const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+function toWords(n) {
+  if (n === 0) return "Zero";
+  if (n < 0) return "Minus " + toWords(-n);
+  if (n < 20) return ones[n];
+  if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+  if (n < 1000) return ones[Math.floor(n / 100)] + " Hundred" + (n % 100 ? " " + toWords(n % 100) : "");
+  if (n < 100000) return toWords(Math.floor(n / 1000)) + " Thousand" + (n % 1000 ? " " + toWords(n % 1000) : "");
+  if (n < 10000000) return toWords(Math.floor(n / 100000)) + " Lakh" + (n % 100000 ? " " + toWords(n % 100000) : "");
+  return toWords(Math.floor(n / 10000000)) + " Crore" + (n % 10000000 ? " " + toWords(n % 10000000) : "");
+}
+
+export function numberToWords(amount) {
+  const rupees = Math.floor(amount);
+  const paise = Math.round((amount - rupees) * 100);
+  let result = toWords(rupees) + " Rupees";
+  if (paise > 0) result += " and " + toWords(paise) + " Paise";
+  return result + " Only";
+}
+
+export function formatINR(amount) {
+  return "₹" + amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+export function generateBillNo(lastNo) {
+  // PI-2026-0001 → PI-2026-0002
+  const parts = lastNo.split("-");
+  const num = parseInt(parts[2]) + 1;
+  return `${parts[0]}-${parts[1]}-${String(num).padStart(4, "0")}`;
+}

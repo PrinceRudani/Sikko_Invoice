@@ -1,0 +1,293 @@
+// src/data/mockData.js
+
+export const MOCK_CUSTOMERS = [
+    { id: "c1", name: "ABC Enterprises", email: "abcenterprises@gmail.com", phone: "+91 91337 02785", address: "12, Industrial Area, Delhi - 110001", gst: "07AAAAA0000A1Z5" },
+    { id: "c2", name: "ABC Logistics Pvt. Ltd.", email: "abclogistics@gmail.com", phone: "+91 98123 45678", address: "45, Transport Nagar, Gurgaon - 122001", gst: "06BBBBB1111B2Z6" },
+    { id: "c3", name: "ABC Traders", email: "abctraders@gmail.com", phone: "+91 99887 66554", address: "78, Business Park, Mumbai - 400070", gst: "27CCCCC2222C3Z7" },
+    { id: "c4", name: "ABC Industries", email: "abcindustries@gmail.com", phone: "+91 91234 56789", address: "99, Sector 5, Noida - 201301", gst: "09DDDDD3333D4Z8" },
+    { id: "c5", name: "XYZ Poultry Farm", email: "xyzpoultry@gmail.com", phone: "+91 98765 43210", address: "Plot 12, GIDC, Ahmedabad - 382330", gst: "24EEEEE4444E5Z9" },
+];
+
+export const MOCK_PRODUCTS = [
+    // ── Organic Certified Agro Chemicals ──
+    { id: "p1", name: "Orgi-Fungu", category: "Organic Certified", hsn: "3808", price: 850, unit: "Per Ltr" },
+    { id: "p2", name: "Orgi-555", category: "Organic Certified", hsn: "3808", price: 720, unit: "Per Ltr" },
+    { id: "p3", name: "Orgi-P.K.", category: "Organic Certified", hsn: "3808", price: 680, unit: "Per Ltr" },
+    { id: "p4", name: "Orgi-Phos", category: "Organic Certified", hsn: "3808", price: 640, unit: "Per Ltr" },
+    { id: "p5", name: "Orgi-Zn", category: "Organic Certified", hsn: "3808", price: 590, unit: "Per Ltr" },
+    { id: "p6", name: "Orgi-K", category: "Organic Certified", hsn: "3808", price: 610, unit: "Per Ltr" },
+
+    // ── Sticking Agents ──
+    { id: "p7", name: "STICK-30", category: "Sticking Agent", hsn: "3402", price: 380, unit: "Per Ltr" },
+    { id: "p8", name: "SPREADSIK", category: "Sticking Agent", hsn: "3402", price: 420, unit: "Per Ltr" },
+
+    // ── Bio Fertilizers ──
+    { id: "p9", name: "Acetobacter Capsule", category: "Bio Fertilizer", hsn: "3101", price: 250, unit: "Per Pack" },
+    { id: "p10", name: "Azotobacter Capsule", category: "Bio Fertilizer", hsn: "3101", price: 250, unit: "Per Pack" },
+    { id: "p11", name: "NPK Capsule", category: "Bio Fertilizer", hsn: "3101", price: 280, unit: "Per Pack" },
+    { id: "p12", name: "Phosphorus Capsule", category: "Bio Fertilizer", hsn: "3101", price: 240, unit: "Per Pack" },
+    { id: "p13", name: "Rhizobium Capsule", category: "Bio Fertilizer", hsn: "3101", price: 230, unit: "Per Pack" },
+    { id: "p14", name: "Potash Capsule", category: "Bio Fertilizer", hsn: "3101", price: 260, unit: "Per Pack" },
+    { id: "p15", name: "Zinc Capsule", category: "Bio Fertilizer", hsn: "3101", price: 270, unit: "Per Pack" },
+
+    // ── Pesticides ──
+    { id: "p16", name: "ACEPER", category: "Pesticide", hsn: "3808", price: 950, unit: "Per Ltr" },
+    { id: "p17", name: "ALPHA-5", category: "Pesticide", hsn: "3808", price: 680, unit: "Per Kg" },
+    { id: "p18", name: "ALPHA-10", category: "Pesticide", hsn: "3808", price: 1200, unit: "Per Ltr" },
+    { id: "p19", name: "ALFASIK", category: "Pesticide", hsn: "3808", price: 1100, unit: "Per Ltr" },
+    { id: "p20", name: "AZASIK", category: "Pesticide", hsn: "3808", price: 750, unit: "Per Ltr" },
+    { id: "p21", name: "BANSIK-GR", category: "Pesticide", hsn: "3808", price: 320, unit: "Per Kg" },
+    { id: "p22", name: "BENESIK", category: "Pesticide", hsn: "3808", price: 880, unit: "Per Ltr" },
+    { id: "p23", name: "BIFEN-8", category: "Pesticide", hsn: "3808", price: 1050, unit: "Per Ltr" },
+    { id: "p24", name: "BIFENO", category: "Pesticide", hsn: "3808", price: 780, unit: "Per Ltr" },
+    { id: "p25", name: "BIFENSIK", category: "Pesticide", hsn: "3808", price: 1150, unit: "Per Ltr" },
+    { id: "p26", name: "BUFISIK", category: "Pesticide", hsn: "3808", price: 1350, unit: "Per Ltr" },
+    { id: "p27", name: "BUPROSIK", category: "Pesticide", hsn: "3808", price: 1250, unit: "Per Ltr" },
+    { id: "p28", name: "CHLOTHRIN", category: "Pesticide", hsn: "3808", price: 980, unit: "Per Ltr" },
+    { id: "p29", name: "CONGO", category: "Pesticide", hsn: "3808", price: 2400, unit: "Per Kg" },
+    { id: "p30", name: "CYPROSIK", category: "Pesticide", hsn: "3808", price: 850, unit: "Per Ltr" },
+    { id: "p31", name: "DELTASIK", category: "Pesticide", hsn: "3808", price: 1100, unit: "Per Ltr" },
+    { id: "p32", name: "FIPRO-WG", category: "Pesticide", hsn: "3808", price: 3200, unit: "Per Kg" },
+    { id: "p33", name: "FLUBENSIK", category: "Pesticide", hsn: "3808", price: 2800, unit: "Per Ltr" },
+    { id: "p34", name: "SIKKORIN", category: "Pesticide", hsn: "3808", price: 720, unit: "Per Ltr" },
+    { id: "p35", name: "Khanjars", category: "Pesticide", hsn: "3808", price: 1450, unit: "Per Ltr" },
+    { id: "p36", name: "LACYCAP", category: "Pesticide", hsn: "3808", price: 1300, unit: "Per Ltr" },
+    { id: "p37", name: "LEMSIK", category: "Pesticide", hsn: "3808", price: 890, unit: "Per Ltr" },
+    { id: "p38", name: "LENOCET-505", category: "Pesticide", hsn: "3808", price: 780, unit: "Per Ltr" },
+    { id: "p39", name: "MALASIK", category: "Pesticide", hsn: "3808", price: 480, unit: "Per Ltr" },
+    { id: "p40", name: "MIDHEX", category: "Pesticide", hsn: "3808", price: 1600, unit: "Per Ltr" },
+    { id: "p41", name: "MITESIK", category: "Pesticide", hsn: "3808", price: 1100, unit: "Per Ltr" },
+    { id: "p42", name: "NEEMSIK", category: "Pesticide", hsn: "3808", price: 650, unit: "Per Ltr" },
+    { id: "p43", name: "O-CLAIM", category: "Pesticide", hsn: "3808", price: 1800, unit: "Per Kg" },
+    { id: "p44", name: "SIKKOBAN", category: "Pesticide", hsn: "3808", price: 520, unit: "Per Ltr" },
+    { id: "p45", name: "SIKKOCIL", category: "Pesticide", hsn: "3808", price: 460, unit: "Per Ltr" },
+    { id: "p46", name: "SIKKOFOLI", category: "Pesticide", hsn: "3808", price: 580, unit: "Per Ltr" },
+    { id: "p47", name: "SIKKOMIDA", category: "Pesticide", hsn: "3808", price: 1050, unit: "Per Ltr" },
+    { id: "p48", name: "SIKKORIN.10", category: "Pesticide", hsn: "3808", price: 620, unit: "Per Ltr" },
+    { id: "p49", name: "SIKKOVANTI", category: "Pesticide", hsn: "3808", price: 1900, unit: "Per Ltr" },
+    { id: "p50", name: "SIKMITE", category: "Pesticide", hsn: "3808", price: 780, unit: "Per Ltr" },
+    { id: "p51", name: "SIKNIL", category: "Pesticide", hsn: "3808", price: 1100, unit: "Per Ltr" },
+    { id: "p52", name: "SIKPHATE", category: "Pesticide", hsn: "3808", price: 1400, unit: "Per Kg" },
+    { id: "p53", name: "SIKPRIDE", category: "Pesticide", hsn: "3808", price: 1200, unit: "Per Kg" },
+    { id: "p54", name: "SIKQUIN", category: "Pesticide", hsn: "3808", price: 650, unit: "Per Ltr" },
+    { id: "p55", name: "SIKTARA", category: "Pesticide", hsn: "3808", price: 1800, unit: "Per Kg" },
+    { id: "p56", name: "SIKTHEN", category: "Pesticide", hsn: "3808", price: 1100, unit: "Per Kg" },
+    { id: "p57", name: "SIKTHIM", category: "Pesticide", hsn: "3808", price: 1500, unit: "Per Ltr" },
+    { id: "p58", name: "SMOSIK", category: "Pesticide", hsn: "3808", price: 350, unit: "Per Piece" },
+    { id: "p59", name: "SPINOSIK", category: "Pesticide", hsn: "3808", price: 3500, unit: "Per Ltr" },
+    { id: "p60", name: "SIKKOFEN", category: "Pesticide", hsn: "3808", price: 750, unit: "Per Ltr" },
+    { id: "p61", name: "DINOPHATE", category: "Pesticide", hsn: "3808", price: 1650, unit: "Per Kg" },
+    { id: "p62", name: "DINOSIK", category: "Pesticide", hsn: "3808", price: 2800, unit: "Per Kg" },
+    { id: "p63", name: "MITEMATE", category: "Pesticide", hsn: "3808", price: 1400, unit: "Per Ltr" },
+    { id: "p64", name: "EMANOVA", category: "Pesticide", hsn: "3808", price: 2200, unit: "Per Ltr" },
+    { id: "p65", name: "ABACOR", category: "Pesticide", hsn: "3808", price: 3000, unit: "Per Ltr" },
+    { id: "p66", name: "PROBISIK", category: "Pesticide", hsn: "3808", price: 1350, unit: "Per Ltr" },
+    { id: "p67", name: "LUFESIK", category: "Pesticide", hsn: "3808", price: 1100, unit: "Per Ltr" },
+    { id: "p68", name: "ORASIK", category: "Pesticide", hsn: "3808", price: 3800, unit: "Per Ltr" },
+
+    // ── Fungicides ──
+    { id: "p69", name: "AZOBIN", category: "Fungicide", hsn: "3808", price: 1450, unit: "Per Ltr" },
+    { id: "p70", name: "BLUE-DG", category: "Fungicide", hsn: "3808", price: 680, unit: "Per Kg" },
+    { id: "p71", name: "BLUECARB", category: "Fungicide", hsn: "3808", price: 580, unit: "Per Kg" },
+    { id: "p72", name: "TECASIK", category: "Fungicide", hsn: "3808", price: 1350, unit: "Per Ltr" },
+    { id: "p73", name: "TEBUSIK", category: "Fungicide", hsn: "3808", price: 1800, unit: "Per Kg" },
+    { id: "p74", name: "AZODY", category: "Fungicide", hsn: "3808", price: 2200, unit: "Per Ltr" },
+    { id: "p75", name: "BLUESIK", category: "Fungicide", hsn: "3808", price: 420, unit: "Per Kg" },
+    { id: "p76", name: "CARBENDA-G", category: "Fungicide", hsn: "3808", price: 350, unit: "Per Kg" },
+    { id: "p77", name: "CARZEB-GR", category: "Fungicide", hsn: "3808", price: 380, unit: "Per Kg" },
+    { id: "p78", name: "CARBENSIK", category: "Fungicide", hsn: "3808", price: 1100, unit: "Per Ltr" },
+    { id: "p79", name: "CARMASIK", category: "Fungicide", hsn: "3808", price: 650, unit: "Per Kg" },
+    { id: "p80", name: "COMBOSIK", category: "Fungicide", hsn: "3808", price: 580, unit: "Per Kg" },
+    { id: "p81", name: "MEMSIK", category: "Fungicide", hsn: "3808", price: 620, unit: "Per Kg" },
+    { id: "p82", name: "METASIK", category: "Fungicide", hsn: "3808", price: 850, unit: "Per Kg" },
+    { id: "p83", name: "MOXRIDE", category: "Fungicide", hsn: "3808", price: 450, unit: "Per Kg" },
+    { id: "p84", name: "PRODI", category: "Fungicide", hsn: "3808", price: 1600, unit: "Per Ltr" },
+    { id: "p85", name: "SIKLANE", category: "Fungicide", hsn: "3808", price: 980, unit: "Per Ltr" },
+    { id: "p86", name: "SIKSTIN", category: "Fungicide", hsn: "3808", price: 480, unit: "Per Kg" },
+    { id: "p87", name: "SIKSULF", category: "Fungicide", hsn: "3808", price: 320, unit: "Per Kg" },
+    { id: "p88", name: "SULF POWER", category: "Fungicide", hsn: "3808", price: 550, unit: "Per Ltr" },
+    { id: "p89", name: "SULSIK", category: "Fungicide", hsn: "3808", price: 380, unit: "Per Kg" },
+    { id: "p90", name: "SULPHO", category: "Fungicide", hsn: "3808", price: 420, unit: "Per Ltr" },
+    { id: "p91", name: "SULPHO-SC", category: "Fungicide", hsn: "3808", price: 480, unit: "Per Ltr" },
+    { id: "p92", name: "TABU PLUS", category: "Fungicide", hsn: "3808", price: 1400, unit: "Per Ltr" },
+    { id: "p93", name: "MAZOSIK", category: "Fungicide", hsn: "3808", price: 750, unit: "Per Kg" },
+    { id: "p94", name: "KASUSIK", category: "Fungicide", hsn: "3808", price: 1200, unit: "Per Ltr" },
+    { id: "p95", name: "METACOR", category: "Fungicide", hsn: "3808", price: 1550, unit: "Per Ltr" },
+    { id: "p96", name: "TAF-75", category: "Fungicide", hsn: "3808", price: 2100, unit: "Per Kg" },
+    { id: "p97", name: "TOPSIK", category: "Fungicide", hsn: "3808", price: 850, unit: "Per Kg" },
+    { id: "p98", name: "TRICOSIK", category: "Fungicide", hsn: "3808", price: 1900, unit: "Per Kg" },
+    { id: "p99", name: "SIKKO TEN STAR", category: "Fungicide", hsn: "3808", price: 280, unit: "Per Kg" },
+
+    // ── Herbicides / Weedicides ──
+    { id: "p100", name: "NASHAM", category: "Herbicide", hsn: "3808", price: 380, unit: "Per Kg" },
+    { id: "p101", name: "ATRASIK", category: "Herbicide", hsn: "3808", price: 420, unit: "Per Kg" },
+    { id: "p102", name: "CLOM-920", category: "Herbicide", hsn: "3808", price: 680, unit: "Per Kg" },
+    { id: "p103", name: "CLOMETRI", category: "Herbicide", hsn: "3808", price: 1200, unit: "Per Kg" },
+    { id: "p104", name: "FUROSIK", category: "Herbicide", hsn: "3808", price: 2200, unit: "Per Kg" },
+    { id: "p105", name: "GATUR-71", category: "Herbicide", hsn: "3808", price: 850, unit: "Per Kg" },
+    { id: "p106", name: "GLYSIK", category: "Herbicide", hsn: "3808", price: 480, unit: "Per Ltr" },
+    { id: "p107", name: "HOTSIK", category: "Herbicide", hsn: "3808", price: 520, unit: "Per Ltr" },
+    { id: "p108", name: "IMIZASIK", category: "Herbicide", hsn: "3808", price: 680, unit: "Per Ltr" },
+    { id: "p109", name: "METRISIK", category: "Herbicide", hsn: "3808", price: 780, unit: "Per Kg" },
+    { id: "p110", name: "OXYSIK", category: "Herbicide", hsn: "3808", price: 950, unit: "Per Ltr" },
+    { id: "p111", name: "PARASIK", category: "Herbicide", hsn: "3808", price: 520, unit: "Per Ltr" },
+    { id: "p112", name: "PRELOR", category: "Herbicide", hsn: "3808", price: 650, unit: "Per Ltr" },
+    { id: "p113", name: "SIKGRIP", category: "Herbicide", hsn: "3808", price: 1100, unit: "Per Kg" },
+    { id: "p114", name: "PRETILASIK", category: "Herbicide", hsn: "3808", price: 580, unit: "Per Ltr" },
+    { id: "p115", name: "SIKKO 2.4D", category: "Herbicide", hsn: "3808", price: 450, unit: "Per Ltr" },
+    { id: "p116", name: "PENDISIK", category: "Herbicide", hsn: "3808", price: 520, unit: "Per Ltr" },
+    { id: "p117", name: "PENSIK", category: "Herbicide", hsn: "3808", price: 680, unit: "Per Ltr" },
+    { id: "p118", name: "PENTHASIK", category: "Herbicide", hsn: "3808", price: 350, unit: "Per Kg" },
+    { id: "p119", name: "PRECLO", category: "Herbicide", hsn: "3808", price: 620, unit: "Per Ltr" },
+
+    // ── Plant Growth Regulators ──
+    { id: "p120", name: "ETHESIK", category: "PGR", hsn: "3808", price: 780, unit: "Per Ltr" },
+    { id: "p121", name: "GIBRASIK", category: "PGR", hsn: "3808", price: 350, unit: "Per Ltr" },
+    { id: "p122", name: "GIBRO", category: "PGR", hsn: "3808", price: 480, unit: "Per Kg" },
+    { id: "p123", name: "SICULAN", category: "PGR", hsn: "3808", price: 420, unit: "Per Ltr" },
+    { id: "p124", name: "GROWSIK", category: "PGR", hsn: "3808", price: 550, unit: "Per Ltr" },
+
+    // ── Organic Fertilizers ──
+    { id: "p125", name: "Vasool", category: "Organic Fertilizer", hsn: "3101", price: 450, unit: "Per Kg" },
+    { id: "p126", name: "Vakil Granules", category: "Organic Fertilizer", hsn: "3101", price: 380, unit: "Per Kg" },
+    { id: "p127", name: "Bhumi Star", category: "Organic Fertilizer", hsn: "3101", price: 320, unit: "Per Kg" },
+    { id: "p128", name: "Sikko Prom", category: "Organic Fertilizer", hsn: "3101", price: 280, unit: "Per Kg" },
+    { id: "p129", name: "BAP", category: "Organic Fertilizer", hsn: "3101", price: 350, unit: "Per Kg" },
+    { id: "p130", name: "Bio Star", category: "Organic Fertilizer", hsn: "3101", price: 420, unit: "Per Kg" },
+    { id: "p131", name: "Potash (Molasses)", category: "Organic Fertilizer", hsn: "3101", price: 300, unit: "Per Kg" },
+    { id: "p132", name: "Bio POTASH", category: "Organic Fertilizer", hsn: "3101", price: 340, unit: "Per Kg" },
+    { id: "p133", name: "Bio NPK", category: "Organic Fertilizer", hsn: "3101", price: 380, unit: "Per Kg" },
+
+    // ── Chemical Fertilizers ──
+    { id: "p134", name: "Fertisulf (Bentonite Sulphur 90%)", category: "Chemical Fertilizer", hsn: "3102", price: 550, unit: "Per Kg" },
+    { id: "p135", name: "12:32:06 Fertilizer", category: "Chemical Fertilizer", hsn: "3105", price: 1200, unit: "Per Bag" },
+    { id: "p136", name: "15:10:00 Fertilizer", category: "Chemical Fertilizer", hsn: "3105", price: 950, unit: "Per Bag" },
+    { id: "p137", name: "18:18:10 Fertilizer", category: "Chemical Fertilizer", hsn: "3105", price: 1100, unit: "Per Bag" },
+    { id: "p138", name: "20:10:05 Fertilizer", category: "Chemical Fertilizer", hsn: "3105", price: 1050, unit: "Per Bag" },
+    { id: "p139", name: "20:10:10 Fertilizer", category: "Chemical Fertilizer", hsn: "3105", price: 1150, unit: "Per Bag" },
+    { id: "p140", name: "20:20:00 Fertilizer", category: "Chemical Fertilizer", hsn: "3105", price: 1080, unit: "Per Bag" },
+    { id: "p141", name: "Ammonium Sulphate", category: "Chemical Fertilizer", hsn: "3102", price: 650, unit: "Per Bag" },
+    { id: "p142", name: "Magnesium Sulphate", category: "Chemical Fertilizer", hsn: "3102", price: 480, unit: "Per Kg" },
+
+    // ── Soil Conditioners ──
+    { id: "p143", name: "Sikko Fast", category: "Soil Conditioner", hsn: "3824", price: 380, unit: "Per Kg" },
+    { id: "p144", name: "Black Suriya", category: "Soil Conditioner", hsn: "3824", price: 420, unit: "Per Kg" },
+    { id: "p145", name: "SIKKO GOLD", category: "Soil Conditioner", hsn: "3824", price: 550, unit: "Per Kg" },
+    { id: "p146", name: "Sikko Power", category: "Soil Conditioner", hsn: "3824", price: 480, unit: "Per Kg" },
+
+    // ── Sprayers ──
+    { id: "p147", name: "Battery Operated Sprayer", category: "Sprayer", hsn: "8424", price: 3500, unit: "Per Piece" },
+    { id: "p148", name: "2 in 1 Sprayer", category: "Sprayer", hsn: "8424", price: 4200, unit: "Per Piece" },
+    { id: "p149", name: "Manual Sprayer", category: "Sprayer", hsn: "8424", price: 1800, unit: "Per Piece" },
+
+    // ── Household Products ──
+    { id: "p150", name: "RATSIK (Zinc Phosphide)", category: "Household", hsn: "3808", price: 180, unit: "Per Pack" },
+    { id: "p151", name: "Sikphos-56 (Aluminium Phosphide)", category: "Household", hsn: "3808", price: 320, unit: "Per Pack" },
+    { id: "p152", name: "RATE CAKE (Bromadiolone)", category: "Household", hsn: "3808", price: 150, unit: "Per Pack" },
+    { id: "p153", name: "COCKROSIK (Fipronil Gel)", category: "Household", hsn: "3808", price: 220, unit: "Per Tube" },
+];
+
+export const MOCK_INVOICES = [
+    {
+        id: "inv1",
+        invoiceNo: "PI-2026-0001",
+        customerId: "c1",
+        client: MOCK_CUSTOMERS[0],
+        date: "2026-05-01",
+        status: "CONFIRMED",
+        rows: [
+            { id: "r1", productId: "p1", productName: "Orgi-Fungu", hsn: "3808", price: 850, unit: "Per Ltr", qty: 10, total: 8500 },
+            { id: "r2", productId: "p7", productName: "STICK-30", hsn: "3402", price: 380, unit: "Per Ltr", qty: 5, total: 1900 },
+        ],
+        subtotal: 10400,
+        gstType: "igst",
+        gstRate: 18,
+        gstAmount: 1872,
+        grandTotal: 12272,
+        terms: "Payment within 7 days from the date of invoice.",
+        note: "Thank you for your business!",
+        pricingSummary: "As per quality and quantity.",
+        createdBy: "Mohammed Hamzah",
+        creatorEmail: "hamzah@xyz.com",
+        creatorPhone: "+91 98765 43210",
+        creatorDesignation: "Sales Manager",
+    },
+    {
+        id: "inv2",
+        invoiceNo: "PI-2026-0002",
+        customerId: "c2",
+        client: MOCK_CUSTOMERS[1],
+        date: "2026-05-03",
+        status: "DRAFT",
+        rows: [
+            { id: "r3", productId: "p134", productName: "Fertisulf", hsn: "3102", price: 550, unit: "Per Kg", qty: 100, total: 55000 },
+        ],
+        subtotal: 55000,
+        gstType: "cgst_sgst",
+        gstRate: 12,
+        gstAmount: 6600,
+        grandTotal: 61600,
+        terms: "Payment within 7 days.",
+        note: "",
+        pricingSummary: "Bulk order discount applied.",
+        createdBy: "Mohammed Hamzah",
+        creatorEmail: "hamzah@xyz.com",
+        creatorPhone: "+91 98765 43210",
+        creatorDesignation: "Sales Manager",
+    }
+];
+
+
+export const COMPANY_DETAILS = {
+    // ── Company Basic Info ──
+    name: "Sikko Industries Ltd",
+    tagline: "Quality Products",
+    industry: "Agro-Chemical Manufacturing",
+    yearEstablished: 2015,
+    
+    // ── Tax & Registration ──
+    gstNo: "GSTIN: 24AAVFS1234Q1Z2",
+    panNo: "AAKPC1234M",
+    cinNo: "U24117OD2015PTC054321",
+    
+    // ── Contact Information ──
+    contactNo: "+91  9337027856",
+    alternateContactNo: "+91  9876543210",
+    email: "info@sikko.com",
+    alternateEmail: "support@sikko.com",
+    website: "www.sikko.com",
+    
+    // ── Address ──
+    address: "508, Iscon Elegance, Nr. Jain Temple, Nr. Prahaladnagar Pick-up Stand, S.G. Highway, Vejalpur, Ahmedabad-380051. Gujarat, India",
+    city: "Ahmedabad",
+    state: "Gujarat",
+    postalCode: "380051",
+    country: "India",
+    
+    // ── Bank Details ──
+    bankName: "ICICI BANK LTD.",
+    bankAccountName: "Sikko Industries Ltd.",
+    bankAccountNo: "423551000001",
+    bankIfsc: "ICIC0004235",
+    bankBranch: "Makarba Ahmedabad",
+    bankAccountType: "Current",
+    
+    // ── Payment Terms & Defaults ──
+    defaultPaymentTerms: 30,
+    defaultCurrencySymbol: "₹",
+    defaultTaxRate: 18,
+    invoicePrefix: "INV",
+    invoiceStartNumber: 1001,
+    
+    // ── Invoice Settings ──
+    invoiceNotes: "Thank you for your business!",
+    invoiceFooter: "This is a computer generated invoice",
+    enableAutoInvoicing: true,
+    invoiceDueReminder: 3,
+    
+    // ── Branding ──
+    logo: "public\\Screenshot 2026-05-04 165419.png",
+    header: "public\\Screenshot 2026-05-04 165443.png",
+    primaryColor: "#6366f1",
+    secondaryColor: "#4f46e5",
+};

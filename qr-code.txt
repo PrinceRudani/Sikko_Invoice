@@ -1,0 +1,1 @@
+QR Code placeholder - please ensure qr-code.png is in the public folder
