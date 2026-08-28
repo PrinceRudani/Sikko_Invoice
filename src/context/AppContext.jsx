@@ -1,11 +1,10 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import {
-  collection, doc, getDocs, addDoc, updateDoc,
-  deleteDoc, setDoc, onSnapshot, serverTimestamp,
+  collection, doc, addDoc, updateDoc,
+  deleteDoc, onSnapshot, serverTimestamp, query, where,
 } from "firebase/firestore";
-import { onAuthStateChanged } from "firebase/auth";
-import { db, auth } from "../firebase";
-import { MOCK_CUSTOMERS, MOCK_PRODUCTS, MOCK_INVOICES } from "../data/mockData";
+import { db } from "../firebase";
+import { MOCK_CUSTOMERS, MOCK_PRODUCTS } from "../data/mockData";
 import {
   canCreateInvoice,
   canEditInvoice,
@@ -14,65 +13,14 @@ import {
   canManageProducts,
   getDenialReason,
   ROLES,
+  isSuperAdmin,
 } from "../utils/rolePermissions";
+import { useAuth } from "./AuthContext";
 
 const AppContext = createContext(null);
 
-// Seed database on initialization
-async function seedDatabase() {
-  try {
-    // Seed customers if empty
-    const custSnap = await getDocs(collection(db, "customers"));
-    if (custSnap.empty) {
-      for (const c of MOCK_CUSTOMERS) {
-        await addDoc(collection(db, "customers"), {
-          name: c.name,
-          email: c.email || "",
-          phone: c.phone || "",
-          address: c.address,
-          gst: c.gst,
-          createdAt: serverTimestamp(),
-        });
-      }
-      console.log("✅ Customers seeded");
-    }
-
-    // Seed products if empty
-    const prodSnap = await getDocs(collection(db, "products"));
-    if (prodSnap.empty) {
-      for (const p of MOCK_PRODUCTS) {
-        await addDoc(collection(db, "products"), {
-          name: p.name,
-          category: p.category,
-          hsn: p.hsn,
-          price: p.price,
-          unit: p.unit,
-          createdAt: serverTimestamp(),
-        });
-      }
-      console.log("✅ Products seeded");
-    }
-
-    // Seed invoices if empty
-    const invSnap = await getDocs(collection(db, "invoices"));
-    if (invSnap.empty) {
-      for (const inv of MOCK_INVOICES) {
-        const { id: _mockId, ...invoiceData } = inv;
-        await addDoc(collection(db, "invoices"), {
-          ...invoiceData,
-          createdByRole: "admin",
-          createdByUserId: "system",
-          createdAt: serverTimestamp(),
-        });
-      }
-      console.log("✅ Invoices seeded");
-    }
-  } catch (error) {
-    console.error("❌ Seeding error:", error);
-  }
-}
-
 export function AppProvider({ children }) {
+  const { user: currentUser } = useAuth();
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [invoices, setInvoices] = useState([]);
@@ -80,7 +28,7 @@ export function AppProvider({ children }) {
   const [purchaseOrders, setPurchaseOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // ── Real-time listeners (only when authenticated) ──────────────────
+  // ── Real-time listeners (scoped by the authenticated user's role) ──
   useEffect(() => {
     let unsubCustomers = null;
     let unsubProducts = null;
@@ -88,17 +36,29 @@ export function AppProvider({ children }) {
     let unsubVendors = null;
     let unsubPurchaseOrders = null;
 
-    const unsubAuth = onAuthStateChanged(auth, (firebaseUser) => {
-      if (firebaseUser) {
-        // User is authenticated — start Firestore listeners
-        seedDatabase();
+    if (currentUser) {
+      const canUseTeamData = isSuperAdmin(currentUser) || currentUser.role === ROLES.ADMIN || currentUser.role === ROLES.SALES;
+      const teamQuery = (name) => isSuperAdmin(currentUser) || currentUser.role === ROLES.ADMIN
+        ? collection(db, name)
+        : query(collection(db, name), where("admin_id", "==", currentUser.admin_id));
+      const invoiceQuery = isSuperAdmin(currentUser) || currentUser.role === ROLES.ACCOUNTANT
+        ? collection(db, "invoices")
+        : currentUser.role === ROLES.SALES
+          ? query(collection(db, "invoices"), where("admin_id", "==", currentUser.admin_id), where("createdByUserId", "==", currentUser.id))
+          : teamQuery("invoices");
+      const purchaseOrderQuery = isSuperAdmin(currentUser) || currentUser.role === ROLES.ACCOUNTANT
+        ? collection(db, "purchaseOrders")
+        : currentUser.role === ROLES.SALES
+          ? query(collection(db, "purchaseOrders"), where("admin_id", "==", currentUser.admin_id), where("createdByUserId", "==", currentUser.id))
+          : teamQuery("purchaseOrders");
 
-        unsubCustomers = onSnapshot(collection(db, "customers"), (snap) => {
+      if (canUseTeamData) {
+        unsubCustomers = onSnapshot(teamQuery("customers"), (snap) => {
           const data = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
           setCustomers(data.length > 0 ? data : MOCK_CUSTOMERS);
         });
 
-        unsubProducts = onSnapshot(collection(db, "products"), (snap) => {
+        unsubProducts = onSnapshot(teamQuery("products"), (snap) => {
           const raw = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
 
           // Dedupe products by normalized name + hsn to avoid duplicate rows
@@ -118,48 +78,39 @@ export function AppProvider({ children }) {
           setProducts(data.length > 0 ? data : MOCK_PRODUCTS);
         });
 
-        unsubInvoices = onSnapshot(collection(db, "invoices"), (snap) => {
-          const data = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
-          setInvoices(data);
-        });
-
-        // New: Vendors listener
-        unsubVendors = onSnapshot(collection(db, "vendors"), (snap) => {
+        unsubVendors = onSnapshot(teamQuery("vendors"), (snap) => {
           const data = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
           setVendors(data);
         });
+      }
 
-        // New: Purchase Orders listener
-        unsubPurchaseOrders = onSnapshot(collection(db, "purchaseOrders"), (snap) => {
+      unsubInvoices = onSnapshot(invoiceQuery, (snap) => {
+        const data = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+        setInvoices(data);
+      });
+
+      unsubPurchaseOrders = onSnapshot(purchaseOrderQuery, (snap) => {
           const data = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
           setPurchaseOrders(data);
           setLoading(false);
-        });
-      } else {
-        // User logged out — clean up listeners and reset state
-        if (unsubCustomers) { unsubCustomers(); unsubCustomers = null; }
-        if (unsubProducts) { unsubProducts(); unsubProducts = null; }
-        if (unsubInvoices) { unsubInvoices(); unsubInvoices = null; }
-        if (unsubVendors) { unsubVendors(); unsubVendors = null; }
-        if (unsubPurchaseOrders) { unsubPurchaseOrders(); unsubPurchaseOrders = null; }
-        setCustomers([]);
-        setProducts([]);
-        setInvoices([]);
-        setVendors([]);
-        setPurchaseOrders([]);
-        setLoading(false);
-      }
-    });
+      });
+    } else {
+      setCustomers([]);
+      setProducts([]);
+      setInvoices([]);
+      setVendors([]);
+      setPurchaseOrders([]);
+      setLoading(false);
+    }
 
     return () => {
-      unsubAuth();
       if (unsubCustomers) unsubCustomers();
       if (unsubProducts) unsubProducts();
       if (unsubInvoices) unsubInvoices();
       if (unsubVendors) unsubVendors();
       if (unsubPurchaseOrders) unsubPurchaseOrders();
     };
-  }, []);
+  }, [currentUser]);
 
   // ── Customers ────────────────────────────────────────
   const addCustomer = async (customer, user) => {
@@ -168,6 +119,8 @@ export function AppProvider({ children }) {
     }
     const ref = await addDoc(collection(db, "customers"), {
       ...customer,
+      admin_id: user?.admin_id || currentUser?.admin_id || "",
+      team_id: user?.team_id || currentUser?.team_id || "",
       createdAt: serverTimestamp(),
     });
     return { id: ref.id, ...customer };
@@ -194,6 +147,8 @@ export function AppProvider({ children }) {
     }
     const ref = await addDoc(collection(db, "products"), {
       ...product,
+      admin_id: user?.admin_id || currentUser?.admin_id || "",
+      team_id: user?.team_id || currentUser?.team_id || "",
       createdAt: serverTimestamp(),
     });
     return { id: ref.id, ...product };
@@ -243,6 +198,8 @@ export function AppProvider({ children }) {
       // Track who created this invoice and their role
       createdByUserId: user?.id || "unknown",
       createdByRole: user?.role || ROLES.SALES,
+      admin_id: user?.admin_id || currentUser?.admin_id || "",
+      team_id: user?.team_id || currentUser?.team_id || "",
       createdAt: serverTimestamp(),
       rows: invoice.rows.map((row) => ({
         ...row,
@@ -259,6 +216,9 @@ export function AppProvider({ children }) {
   const updateInvoice = async (id, data, user) => {
     // Find the existing invoice to check permissions
     const existingInvoice = invoices.find((inv) => inv.id === id);
+    if (!existingInvoice) {
+      return { error: true, message: "Invoice not found" };
+    }
     if (user && existingInvoice && !canEditInvoice(user, existingInvoice)) {
       return { error: true, message: getDenialReason("edit_invoice", user) };
     }
@@ -267,6 +227,8 @@ export function AppProvider({ children }) {
       ...stripUndefined(data),
       updatedByUserId: user?.id || "unknown",
       updatedByRole: user?.role || ROLES.SALES,
+      admin_id: existingInvoice.admin_id,
+      team_id: existingInvoice.team_id,
       rows: data.rows?.map((row) => ({
         ...row,
         productName:
@@ -282,7 +244,7 @@ export function AppProvider({ children }) {
   // ── Invoice Approval (for Accountant) ─────────────────
   const approveInvoice = async (id, comments, user) => {
     // Only Accountant can approve
-    if (user?.role !== ROLES.ACCOUNTANT && user?.role !== ROLES.ADMIN) {
+    if (user?.role !== ROLES.ACCOUNTANT && user?.role !== ROLES.ADMIN && !isSuperAdmin(user)) {
       return { error: true, message: "Only Accountant and Admin can approve invoices" };
     }
 
@@ -303,7 +265,7 @@ export function AppProvider({ children }) {
 
   const declineInvoice = async (id, comments, user) => {
     // Only Accountant can decline
-    if (user?.role !== ROLES.ACCOUNTANT && user?.role !== ROLES.ADMIN) {
+    if (user?.role !== ROLES.ACCOUNTANT && user?.role !== ROLES.ADMIN && !isSuperAdmin(user)) {
       return { error: true, message: "Only Accountant and Admin can decline invoices" };
     }
 
@@ -340,6 +302,8 @@ export function AppProvider({ children }) {
     }
     const ref = await addDoc(collection(db, "vendors"), {
       ...vendor,
+      admin_id: user?.admin_id || currentUser?.admin_id || "",
+      team_id: user?.team_id || currentUser?.team_id || "",
       createdAt: serverTimestamp(),
     });
     return { id: ref.id, ...vendor };
@@ -365,13 +329,16 @@ export function AppProvider({ children }) {
       return { error: true, message: getDenialReason("create_invoice", user) };
     }
 
+    const rows = Array.isArray(po.rows) ? po.rows : [];
     const newPO = {
       ...stripUndefined(po),
       createdBy: po.createdBy || user?.name || "Unknown",
       createdByUserId: user?.id || "unknown",
       createdByRole: user?.role || ROLES.SALES,
+      admin_id: user?.admin_id || currentUser?.admin_id || "",
+      team_id: user?.team_id || currentUser?.team_id || "",
       createdAt: serverTimestamp(),
-      rows: po.rows.map((row) => ({
+      rows: rows.map((row) => ({
         ...row,
         productName:
           products.find((p) => p.id === row.productId)?.name ||
@@ -385,21 +352,27 @@ export function AppProvider({ children }) {
 
   const updatePurchaseOrder = async (id, data, user) => {
     const existingPO = purchaseOrders.find((po) => po.id === id);
+    if (!existingPO) {
+      return { error: true, message: "Purchase order not found" };
+    }
     if (user && existingPO && !canEditInvoice(user, existingPO)) {
       return { error: true, message: getDenialReason("edit_invoice", user) };
     }
 
+    const rows = Array.isArray(data.rows) ? data.rows : [];
     const updated = {
       ...stripUndefined(data),
       updatedByUserId: user?.id || "unknown",
       updatedByRole: user?.role || ROLES.SALES,
-      rows: data.rows?.map((row) => ({
+      admin_id: existingPO.admin_id,
+      team_id: existingPO.team_id,
+      rows: rows.map((row) => ({
         ...row,
         productName:
           products.find((p) => p.id === row.productId)?.name ||
           row.productName ||
           "",
-      })) || [],
+      })),
     };
     await updateDoc(doc(db, "purchaseOrders", id), updated);
     return { success: true };

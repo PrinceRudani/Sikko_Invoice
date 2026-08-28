@@ -14,10 +14,11 @@ export default function VendorSearch({ value, onChange, disabled }) {
   const containerRef = useRef(null);
   const searchRef = useRef(null);
 
+  const normalizedQuery = query.toLowerCase();
   const filtered = vendors.filter((v) =>
-    v.name.toLowerCase().includes(query.toLowerCase()) ||
-    v.address?.toLowerCase().includes(query.toLowerCase()) ||
-    v.phone?.toLowerCase().includes(query.toLowerCase())
+    String(v.name || "").toLowerCase().includes(normalizedQuery) ||
+    String(v.address || "").toLowerCase().includes(normalizedQuery) ||
+    String(v.phone || "").toLowerCase().includes(normalizedQuery)
   );
 
   useEffect(() => {

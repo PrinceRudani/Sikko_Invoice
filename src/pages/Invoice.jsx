@@ -11,6 +11,7 @@ import { COMPANY_DETAILS as COMPANY } from "../data/mockData";
 import { validatePhoneInput } from "../utils/phoneValidation";
 import { canEditInvoice, canCreateInvoice, ROLES } from "../utils/rolePermissions";
 import PermissionToast from "../components/PermissionToast";
+import ReactDOM from 'react-dom'
 
 const SpinnerIcon = () => (
   <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -39,9 +40,12 @@ const Toast = ({ message, type, onClose }) => {
   }, [onClose]);
   const bgColor = type === "success" ? "bg-green-500" : "bg-red-500";
   return (
-    <div className={`fixed bottom-6 right-6 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg animate-fade-in-up`}>
+    ReactDOM.createPortal(
+      <div className={`fixed bottom-6 z-10 right-6 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg animate-fade-in-up`}>
       {message}
-    </div>
+    </div>,document.body
+    )
+    
   );
 };
 
@@ -180,6 +184,7 @@ export default function Invoice() {
   const previewRows = invoice.rows.map((row, idx) => {
     const p = products.find((pr) => pr.id === row.productId) || {};
     const qty = Number(row.qty) || 0;
+    const qtsc= Number(row.qtsc) || 0
     const unitPrice = Number(row.unitPrice) || 0;
     const taxable = qty * unitPrice;
     const gstAmt = (taxable * Number(invoice.gstRate || 0)) / 100;
@@ -196,6 +201,7 @@ export default function Invoice() {
       qty,
       unitPrice,
       taxable,
+      qtsc,
       cgst,
       sgst,
       igst,
@@ -216,27 +222,75 @@ export default function Invoice() {
     return `${day}-${m}-${y}`;
   };
 
+  const getPdfMissingFields = () => {
+    const missing = [];
+    if (!billNo) missing.push("invoice number");
+    if (!date) missing.push("invoice date");
+    if (!invoice.client?.name) missing.push("consignee");
+    // if (!invoice.client?.contactPerson) missing.push("consignee person");
+
+    const validRows = invoice.rows.filter((row) => row.productId || row.productName || row.hsn);
+    if (!validRows.length) {
+      missing.push("at least one product");
+    } else {
+      validRows.forEach((row, idx) => {
+        const product = products.find((p) => p.id === row.productId);
+        const rowLabel = `row ${idx + 1}`;
+        if (!row.productId && !row.productName && !product?.name) missing.push(`${rowLabel} product`);
+        if (!row.hsn && !product?.hsn) missing.push(`${rowLabel} HSN`);
+        if (!(Number(row.qty) > 0)) missing.push(`${rowLabel} quantity`);
+        if (!(Number(row.unitPrice) > 0)) missing.push(`${rowLabel} price`);
+      });
+    }
+
+    return missing;
+  };
+
+  const buildPdfInvoice = () => ({
+    ...invoice,
+    rows: invoice.rows.map((row) => {
+      const product = products.find((p) => p.id === row.productId);
+      return {
+        ...row,
+        productName: product?.name || row.productName || "",
+        category: product?.category || row.category || "",
+        hsn: row.hsn || product?.hsn || "",
+        unit: row.unit || product?.unit || "",
+      };
+    }),
+    piValidity,
+  });
+
+  const openPreviewPanel = () => {
+    // const missing = getPdfMissingFields();
+    // console.log(missing)
+    // if (missing.length) {
+    //   setToast({ type: "error", message: `Missing PDF fields: ${missing.join(", ")}` });
+    //   return
+    // }
+    setShowPreviewPanel(true);
+  };
+
   const handlePDF = async (isPreview) => {
+    // const missing = getPdfMissingFields();
+    // console.log(missing)
+    // if (missing.length) {
+    //   setToast({ type: "error", message: `Missing PDF fields: ${missing.join(", ")}` });
+    //   return;
+    // }
+
     setPdfLoading(true);
     try {
       await generatePDF({
         preview: isPreview,
-        invoice: {
-          ...invoice,
-          rows: invoice.rows.map((row) => ({
-            ...row,
-            productName: products.find((p) => p.id === row.productId)?.name || "",
-            category: products.find((p) => p.id === row.productId)?.category || "",
-          })),
-          piValidity: piValidity, // ENSURE piValidity is passed
-        },
+        invoice: buildPdfInvoice(),
         company: COMPANY,
         date,
         billNo,
         status,
       });
-    } catch {
-      setToast({ type: "error", message: "Failed to generate PDF" });
+    } catch (error) {
+      setToast({ type: "error", message: error?.message || "Failed to generate PDF" });
     } finally {
       setPdfLoading(false);
     }
@@ -318,6 +372,8 @@ export default function Invoice() {
           <span>Read-Only Mode ΓÇö You don't have permission to edit this invoice</span>
         </div>
       )}
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+
 
       {/* TOP HEADER */}
       <div className="sticky top-0 z-40 bg-white border-b shadow-sm">
@@ -329,7 +385,7 @@ export default function Invoice() {
           </div>
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
             <button
-              onClick={() => setShowPreviewPanel(true)}
+              onClick={openPreviewPanel}
               disabled={pdfLoading}
               className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 sm:py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-lg sm:rounded-xl transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50 min-w-0"
             >
@@ -663,8 +719,9 @@ export default function Invoice() {
                     "Product *",
                     "HSN Code",
                     "Unit Price (₹)",
-                    "Unit",
+                    "Packing Size",
                     "Qty",
+                    "Qt/sc",
                     "Total Amount (₹)",
                     "",
                   ].map((h, i) => (
@@ -987,7 +1044,7 @@ export default function Invoice() {
                       </div>
                       <div className="border-b-[0.2mm] border-[#3c3c3c] py-0.5 min-h-[6.8mm] flex items-center">
                         <div className="flex-1 border-r-[0.2mm] border-[#3c3c3c] pr-2">
-                          <span className="font-bold break-words leading-tight">Concerned Person: {invoice.client?.contactPerson || invoice.creatorName || ""}</span>
+                          <span className="font-bold break-words leading-tight">Consignee Person: {invoice.client?.contactPerson || invoice.creatorName || ""}</span>
                         </div>
                         <div className="flex-1 pl-2">
                           <div className="font-bold leading-tight">Transporter Name: {invoice.transporterName || ""}</div>
@@ -1033,7 +1090,7 @@ export default function Invoice() {
                         <th className="w-[40mm] text-center">Product Name</th>
                         <th className="w-[14mm] text-center">HSN<br/>Code</th>
                         <th className="w-[12mm] text-center">Packing<br/>Size</th>
-                        <th className="w-[12mm] text-center">Qt. C/S</th>
+                        <th className="w-[12mm] text-center">Qt. S/C</th>
                         <th className="w-[14mm] text-center">Quantity in<br/>Unit</th>
                         <th className="w-[15mm] text-center">Price Per<br/>Unit</th>
                         <th className="w-[15mm] text-center">Taxable<br/>Value</th>
@@ -1054,7 +1111,7 @@ export default function Invoice() {
                           </td>
                           <td className="text-center align-top whitespace-normal break-words">{r.hsn}</td>
                           <td className="text-center align-top whitespace-normal break-words">{r.packingSize}</td>
-                          <td className="text-center align-top">—</td>
+                          <td className="text-center align-top">{r.qtsc}</td>
                           <td className="text-center align-top">{r.qty}</td>
                           <td className="text-center align-top">{r.unitPrice.toFixed(2)}</td>
                           <td className="text-center align-top">{r.taxable.toFixed(2)}</td>
@@ -1089,7 +1146,7 @@ export default function Invoice() {
                       </div>
                       
                       {/* Terms and conditions box */}
-                      <div className="pdf-terms-box flex-1 border-r-[0.2mm] border-b-[0.2mm] border-[#3c3c3c] min-h-[40mm]">
+                      <div className="pdf-terms-box flex-1 border-r-[0.2mm] !border-b-0 border-[#3c3c3c] min-h-[40mm]">
                         <div className="text-[8pt] font-bold italic text-[#DC2626] underline mb-1 uppercase">TERMS & CONDITIONS:</div>
                         <div className="text-[7pt] whitespace-pre-line break-words leading-relaxed">
                           {invoice.terms}
@@ -1133,7 +1190,7 @@ export default function Invoice() {
                       <div className="bg-[#E1F0E6] h-[16mm] border-t-[0.2mm] border-[#3c3c3c] p-1 text-center">
                         <div className="text-[6pt]">Proforma Confirmed & Accepted by Consignee</div>
                         <div className="text-[6pt] mt-1">(Sign & Stamp)</div>
-                        <div className="text-[7pt] font-bold mt-1 break-words leading-tight">{invoice.client?.name || ""}</div>
+                        <div className="text-[7pt] font-bold mt-1 break-words leading-tight">{invoice.client?.contactPerson || invoice.creatorName || ""}</div>
                       </div>
                     </div>
                   </div>
@@ -1144,7 +1201,6 @@ export default function Invoice() {
         </div>
       )}
       </div>
-      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       {permToast && (
         <PermissionToast
           type={permToast.type}

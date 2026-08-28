@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteBase /
+
+# Handle client-side routes for SPA deployment
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]

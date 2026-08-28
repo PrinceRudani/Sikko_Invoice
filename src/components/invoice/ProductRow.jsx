@@ -149,18 +149,31 @@ export default function ProductRow({ row, onChange, onRemove, showRemove }) {
         </div>
 
         {/* Unit */}
-        <div className="grid grid-cols-2 gap-3 w-full sm:flex sm:w-auto sm:gap-2">
+        <div className="grid grid-cols-1 gap-3 w-full sm:flex sm:w-auto sm:gap-2">
           <div className="w-full sm:w-auto">
             <div className="sm:hidden text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Unit</div>
             <input value={row.unit} onChange={(e) => onChange("unit", e.target.value)} placeholder="Per Piece"
               className="border border-gray-300 rounded-lg px-2.5 py-2 text-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none bg-white w-full" />
           </div>
+        </div>
 
-          {/* Qty */}
+
+        {/* Qty */}
+        <div className="grid grid-cols-1 gap-3 w-full sm:flex sm:w-auto sm:gap-2">
           <div className="w-full sm:w-auto">
             <div className="sm:hidden text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Qty</div>
-              <input type="number" min={1} value={row.qty === 0 || row.qty === "" ? "" : row.qty}
-                onChange={(e) => onChange("qty", e.target.value)}
+            <input type="number" min={1} value={row.qty === 0 || row.qty === "" ? "" : row.qty}
+              onChange={(e) => onChange("qty", e.target.value)}
+              className="border border-gray-300 rounded-lg px-2 py-2 text-sm sm:text-center focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none bg-white w-full" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 w-full sm:flex sm:w-auto sm:gap-2">
+          {/* Qt/sc */}
+          <div className="w-full sm:w-auto">
+            <div className="sm:hidden text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Qt/sc</div>
+            <input type="number" min={1} value={row.qtsc === 0 || row.qtsc === "" ? "" : row.qtsc}
+              onChange={(e) => onChange("qtsc", e.target.value)}
               className="border border-gray-300 rounded-lg px-2 py-2 text-sm sm:text-center focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none bg-white w-full" />
           </div>
         </div>

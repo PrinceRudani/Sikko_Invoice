@@ -53,6 +53,35 @@ const STATUS_LABELS = {
 };
 const GST_RATE_OPTIONS = [0, 5, 12, 18, 28];
 
+const getNextPONumber = (purchaseOrders = []) => {
+  const currentYear = new Date().getFullYear();
+  const nums = [];
+
+  purchaseOrders.forEach((po) => {
+    const match = String(po.poNo || "").match(/^PO-(\d{4})-(\d+)$/);
+    if (match && Number(match[1]) === currentYear) {
+      nums.push(Number(match[2]));
+    }
+  });
+
+  const stored = localStorage.getItem("po_history");
+  if (stored && stored !== "undefined") {
+    try {
+      JSON.parse(stored).forEach((po) => {
+        const match = String(po.poNo || "").match(/^PO-(\d{4})-(\d+)$/);
+        if (match && Number(match[1]) === currentYear) {
+          nums.push(Number(match[2]));
+        }
+      });
+    } catch (e) {
+      console.error("Failed to parse po_history:", e);
+    }
+  }
+
+  const next = nums.length > 0 ? Math.max(...nums) + 1 : 1;
+  return `PO-${currentYear}-${String(next).padStart(4, "0")}`;
+};
+
 export default function PurchaseOrder() {
   const { products, vendors, purchaseOrders, addPurchaseOrder, updatePurchaseOrder } = useAppContext();
   const { user } = useAuth();
@@ -66,29 +95,9 @@ export default function PurchaseOrder() {
   const [productSearch, setProductSearch] = useState({});
   const dropdownRefs = useRef({});
 
-  if (!poId && !canCreateInvoice(user)) {
-    navigate("/invoices/list", { replace: true });
-    return null;
-  }
-
   // Basic state
   const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
-  const [poNo, setPoNo] = useState(() => {
-    const nums = [];
-    const stored = localStorage.getItem("po_history");
-    if (stored && stored !== "undefined") {
-      try {
-        JSON.parse(stored).forEach((po) => {
-          const m = (po.poNo || "").match(/PO-\d{4}-(\d+)/);
-          if (m) nums.push(parseInt(m[1]));
-        });
-      } catch (e) {
-        console.error("Failed to parse po_history:", e);
-      }
-    }
-    const next = nums.length > 0 ? Math.max(...nums) + 1 : 1;
-    return `PO-2026-${String(next).padStart(4, "0")}`;
-  });
+  const [poNo, setPoNo] = useState(() => getNextPONumber(purchaseOrders));
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [status, setStatus] = useState("DRAFT");
   const [showStatusDrop, setShowStatusDrop] = useState(false);
@@ -99,10 +108,16 @@ export default function PurchaseOrder() {
   const [paymentTerms, setPaymentTerms] = useState("");
   const [deliveryTerms, setDeliveryTerms] = useState("");
   const [notes, setNotes] = useState("");
-  const [rows, setRows] = useState([{ id: "0", productId: "", productName: "", hsn: "", qty: 0, unitPrice: 0 }]);
+  const [rows, setRows] = useState([{ id: "0", productId: "", productName: "", hsn: "", qty: 0,qtsc:0, unitPrice: 0 }]);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [toast, setToast] = useState(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!poId) {
+      setPoNo(getNextPONumber(purchaseOrders));
+    }
+  }, [poId, purchaseOrders]);
 
   // Load PO if editing
   useEffect(() => {
@@ -220,16 +235,27 @@ export default function PurchaseOrder() {
 
     try {
       if (poId) {
-        await updatePurchaseOrder(poId, poData, user);
+        const result = await updatePurchaseOrder(poId, poData, user);
+        if (result?.error) {
+          setPermToast({ type: "denied", message: result.message });
+          return;
+        }
         setToast({ type: "success", message: "Purchase order updated!" });
       } else {
         const result = await addPurchaseOrder(poData, user);
+        if (result?.error) {
+          setPermToast({ type: "denied", message: result.message });
+          return;
+        }
         if (result.id) {
           // Save to localStorage for tracking
           const history = JSON.parse(localStorage.getItem("po_history") || "[]");
           history.push(result);
           localStorage.setItem("po_history", JSON.stringify(history));
           setToast({ type: "success", message: "Purchase order created!" });
+        } else {
+          setToast({ type: "error", message: "Purchase order was not created. Please try again." });
+          return;
         }
       }
       setTimeout(() => {
@@ -503,6 +529,7 @@ export default function PurchaseOrder() {
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Product</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">HSN</th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider w-24">Qty</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider w-24">Qt/sc</th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider w-36">Unit Price</th>
                     <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider w-36">Total</th>
                     <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider w-20">Action</th>
@@ -514,7 +541,7 @@ export default function PurchaseOrder() {
                     const selectedProduct = products.find((p) => p.id === row.productId);
                     const query = productSearch[idx] || "";
                     const filtered = query 
-                      ? products.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))
+                      ? products.filter((p) => String(p.name || "").toLowerCase().includes(query.toLowerCase()))
                       : null;
 
                     return (
@@ -632,6 +659,16 @@ export default function PurchaseOrder() {
                             type="number"
                             value={row.qty}
                             onChange={(e) => handleRowChange(idx, "qty", e.target.value)}
+                            disabled={isReadOnly}
+                            className="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm text-right focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none bg-white disabled:bg-gray-50"
+                            placeholder="0"
+                          />
+                        </td>
+                         <td className="px-4 py-2.5">
+                          <input
+                            type="number"
+                            value={row.qtsc}
+                            onChange={(e) => handleRowChange(idx, "qtsc", e.target.value)}
                             disabled={isReadOnly}
                             className="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm text-right focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none bg-white disabled:bg-gray-50"
                             placeholder="0"

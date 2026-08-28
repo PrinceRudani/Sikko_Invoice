@@ -59,7 +59,7 @@ export async function generatePOPDF({ po, vendor, company = COMPANY }) {
   const R = 200;                    // Right content margin
   const CW = R - L;                 // Content width (190mm)
   const MID = L + CW / 2;
-  
+
   const TOP_BORDER = BORDER_MARGIN;
   const BOTTOM_BORDER = PAGE_HEIGHT - BORDER_MARGIN;
 
@@ -117,7 +117,7 @@ export async function generatePOPDF({ po, vendor, company = COMPANY }) {
   setLW(0.5);
   setDC(BLACK);
   ln(L, y, R, y);
-  
+
   y += 5;
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -138,7 +138,7 @@ export async function generatePOPDF({ po, vendor, company = COMPANY }) {
   setLW(0.4);
   setDC(RED);
   ln(MID - (titleWidth / 2), y - 0.8, MID + (titleWidth / 2), y - 0.8);
-  
+
   y += 5;
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -155,7 +155,7 @@ export async function generatePOPDF({ po, vendor, company = COMPANY }) {
   const drawPartyBox = (x, headerText, party, isBuyer) => {
     // Outer Box Border
     rct(x, y, BOX_W, BOX_H);
-    
+
     // Header
     fnt("bold", 8.5);
     setTC(DARK_BLUE);
@@ -166,7 +166,7 @@ export async function generatePOPDF({ po, vendor, company = COMPANY }) {
     fnt("bold", 8);
     setTC(BLACK);
     t(party.name || "", x + 2, y + 9.5);
-    
+
     // Address
     fnt("normal", 6.5);
     const addrLines = sp(party.address || "", BOX_W - 4);
@@ -215,11 +215,12 @@ export async function generatePOPDF({ po, vendor, company = COMPANY }) {
    * ══════════════════════════════════════════════════════════════════════════ */
   const COLS = [
     { x: L, w: 10, hdr: "Sr\nNo", align: "center" },
-    { x: L + 10, w: 82, hdr: "Item Description", align: "left" },
-    { x: L + 92, w: 20, hdr: "PCKG", align: "center" },
-    { x: L + 112, w: 26, hdr: "Qty. in\nkg/Ltr", align: "right" },
-    { x: L + 138, w: 24, hdr: "Rate/KG", align: "right" },
-    { x: L + 162, w: 28, hdr: "Total\nAmount", align: "right" }
+    { x: L + 10, w: 72, hdr: "Item Description", align: "left" },
+    { x: L + 82, w: 20, hdr: "PCKG", align: "center" },
+    { x: L + 102, w: 18, hdr: "Qt/SC", align: "center" }, // New Column
+    { x: L + 120, w: 22, hdr: "Qty. in\nkg/Ltr", align: "right" },
+    { x: L + 142, w: 22, hdr: "Rate/KG", align: "right" },
+    { x: L + 164, w: 26, hdr: "Total\nAmount", align: "right" }
   ];
 
   const TH = 8;
@@ -267,24 +268,53 @@ export async function generatePOPDF({ po, vendor, company = COMPANY }) {
       fnt("normal", 7.5);
       setTC(BLACK);
 
-      // ProductName
+      // Product Name
       const nameLines = sp(row.productName || row.product || "", COLS[1].w - 4);
       t(nameLines[0] || "", COLS[1].x + 2, y + 4.8);
 
       // Package / HSN
-      t(row.hsn || row.pckg || "3808", COLS[2].x + (COLS[2].w / 2), y + 4.8, { align: "center" });
+      t(
+        row.hsn || row.pckg || "3808",
+        COLS[2].x + COLS[2].w / 2,
+        y + 4.8,
+        { align: "center" }
+      );
+
+      // Qt/SC
+      const qtscVal = Number(row.qtsc) || 0;
+      t(
+        String(qtscVal),
+        COLS[3].x + COLS[3].w - 2,
+        y + 4.8,
+        { align: "right" }
+      );
 
       // Qty
       const qtyVal = Number(row.qty) || 0;
-      t(String(qtyVal), COLS[3].x + COLS[3].w - 2, y + 4.8, { align: "right" });
+      t(
+        String(qtyVal),
+        COLS[4].x + COLS[4].w - 2,
+        y + 4.8,
+        { align: "right" }
+      );
 
       // Rate
       const rateVal = Number(row.unitPrice) || 0;
-      t(inr(rateVal), COLS[4].x + COLS[4].w - 2, y + 4.8, { align: "right" });
+      t(
+        inr(rateVal),
+        COLS[5].x + COLS[5].w - 2,
+        y + 4.8,
+        { align: "right" }
+      );
 
       // Total
       const totalVal = qtyVal * rateVal;
-      t(inr(totalVal), COLS[5].x + COLS[5].w - 2, y + 4.8, { align: "right" });
+      t(
+        inr(totalVal),
+        COLS[6].x + COLS[6].w - 2,
+        y + 4.8,
+        { align: "right" }
+      );
     }
 
     y += TD_H;
@@ -304,7 +334,7 @@ export async function generatePOPDF({ po, vendor, company = COMPANY }) {
     setTC(RED);
     t(label, SUM_X + SUM_LABEL_W - 2, y + 4, { align: "right" });
     t(value, SUM_X + SUM_LABEL_W + SUM_VAL_W - 2, y + 4, { align: "right" });
-    
+
     y += SH;
   };
 

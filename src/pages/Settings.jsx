@@ -25,7 +25,7 @@ export default function Settings() {
   const roleLabel = getRoleLabel?.() || ROLE_LABELS?.[user?.role] || "User";
   const invoiceCount = MOCK_INVOICES.length;
   const confirmedInvoiceCount = MOCK_INVOICES.filter((invoice) => invoice.status === "CONFIRMED").length;
-  const isAdminUser = user?.role === ROLES.ADMIN;
+  const isAdminUser = user?.role === ROLES.ADMIN || user?.role === ROLES.SUPER_ADMIN;
   const isAccountant = user?.role === ROLES.ACCOUNTANT;
 
   const tabs = useMemo(() => {

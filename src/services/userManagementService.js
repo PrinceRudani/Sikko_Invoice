@@ -15,16 +15,19 @@ import {
   deleteUser,
   getAuth,
 } from "firebase/auth";
-import { db, auth } from "../firebase";
-import { ROLES } from "../utils/rolePermissions";
+import { db, auth, userManagementAuth } from "../firebase";
+import { ROLES, isSuperAdmin } from "../utils/rolePermissions";
 
 /**
  * Get all users from Firestore (admin only)
  */
-export async function getAllUsers() {
+export async function getAllUsers(currentUser) {
   try {
     const usersRef = collection(db, "users");
-    const querySnapshot = await getDocs(usersRef);
+    const usersQuery = isSuperAdmin(currentUser)
+      ? usersRef
+      : query(usersRef, where("admin_id", "==", currentUser?.admin_id));
+    const querySnapshot = await getDocs(usersQuery);
     const users = [];
     querySnapshot.forEach((doc) => {
       users.push({
@@ -76,23 +79,41 @@ export async function createUserAccount(
   position = ""
 ) {
   try {
-    // Validate role - only allow ACCOUNTS and SALES for created users (not ADMIN)
-    if (role === ROLES.ADMIN) {
+    const creator = auth.currentUser;
+    if (!creator) {
+      return { success: false, message: "You must be signed in as an administrator" };
+    }
+    const creatorSnap = await getDoc(doc(db, "users", creator.uid));
+    const creatorData = creatorSnap.exists() ? creatorSnap.data() : {};
+    const creatorIsSuperAdmin = creatorData.role === ROLES.SUPER_ADMIN;
+
+    if (role === ROLES.ADMIN && !creatorIsSuperAdmin) {
       return { success: false, message: "Cannot create admin users" };
     }
 
-    const validRoles = [ROLES.ACCOUNTANT, ROLES.SALES];
+    const validRoles = creatorIsSuperAdmin
+      ? [ROLES.ADMIN, ROLES.ACCOUNTANT, ROLES.SALES]
+      : [ROLES.ACCOUNTANT, ROLES.SALES];
     const assignedRole = validRoles.includes(role) ? role : ROLES.SALES;
 
     // Create Firebase Auth user
-    const result = await createUserWithEmailAndPassword(auth, email, password);
+    const result = await createUserWithEmailAndPassword(userManagementAuth, email, password);
     const userId = result.user.uid;
+    await userManagementAuth.signOut();
+    const adminId = assignedRole === ROLES.ADMIN || assignedRole === ROLES.SUPER_ADMIN
+      ? userId
+      : creatorData.admin_id || creator.uid;
+    const teamId = assignedRole === ROLES.ADMIN || assignedRole === ROLES.SUPER_ADMIN
+      ? userId
+      : creatorData.team_id || creator.uid;
 
     // Create user document in Firestore
     await setDoc(doc(db, "users", userId), {
       name,
       email,
       role: assignedRole,
+      admin_id: adminId,
+      team_id: teamId,
       empId: empId || "",
       department: department || "",
       position: position || "",
@@ -102,8 +123,9 @@ export async function createUserAccount(
       status: "active",
     });
 
-    return { success: true, data: { id: userId, email, name, role: assignedRole } };
+    return { success: true, data: { id: userId, email, name, role: assignedRole, admin_id: adminId, team_id: teamId } };
   } catch (err) {
+    await userManagementAuth.signOut().catch(() => {});
     console.error("Error creating user:", err);
     return { success: false, message: err.message };
   }
@@ -115,8 +137,10 @@ export async function createUserAccount(
  */
 export async function updateUserAccount(userId, updates) {
   try {
+    const currentUserSnap = auth.currentUser && await getDoc(doc(db, "users", auth.currentUser.uid));
+    const currentIsSuperAdmin = currentUserSnap?.exists() && currentUserSnap.data().role === ROLES.SUPER_ADMIN;
     // Prevent changing role to ADMIN
-    if (updates.role === ROLES.ADMIN) {
+    if (updates.role === ROLES.ADMIN && !currentIsSuperAdmin) {
       return { success: false, message: "Cannot assign admin role" };
     }
 
@@ -140,6 +164,8 @@ export async function updateUserAccount(userId, updates) {
  */
 export async function deleteUserAccount(userId) {
   try {
+    const currentUserSnap = auth.currentUser && await getDoc(doc(db, "users", auth.currentUser.uid));
+    const currentIsSuperAdmin = currentUserSnap?.exists() && currentUserSnap.data().role === ROLES.SUPER_ADMIN;
     // Get user data first to ensure it exists
     const userSnap = await getDoc(doc(db, "users", userId));
     if (!userSnap.exists()) {
@@ -147,7 +173,7 @@ export async function deleteUserAccount(userId) {
     }
 
     // Prevent deleting admin users
-    if (userSnap.data().role === ROLES.ADMIN) {
+    if (userSnap.data().role === ROLES.ADMIN && !currentIsSuperAdmin) {
       return { success: false, message: "Cannot delete admin users" };
     }
 
@@ -171,21 +197,30 @@ export async function deleteUserAccount(userId) {
  */
 export async function updateUserRole(userId, newRole) {
   try {
+    const currentUserSnap = auth.currentUser && await getDoc(doc(db, "users", auth.currentUser.uid));
+    const currentIsSuperAdmin = currentUserSnap?.exists() && currentUserSnap.data().role === ROLES.SUPER_ADMIN;
     // Prevent role changes to ADMIN
-    if (newRole === ROLES.ADMIN) {
+    if (newRole === ROLES.ADMIN && !currentIsSuperAdmin) {
       return { success: false, message: "Cannot assign admin role" };
     }
 
-    const validRoles = [ROLES.ACCOUNTANT, ROLES.SALES];
+    const validRoles = currentIsSuperAdmin
+      ? [ROLES.ADMIN, ROLES.ACCOUNTANT, ROLES.SALES, ROLES.SUPER_ADMIN]
+      : [ROLES.ACCOUNTANT, ROLES.SALES];
     if (!validRoles.includes(newRole)) {
       return { success: false, message: "Invalid role" };
     }
 
     const userRef = doc(db, "users", userId);
-    await updateDoc(userRef, {
+    const roleUpdate = {
       role: newRole,
       updatedAt: new Date().toISOString(),
-    });
+    };
+    if (newRole === ROLES.ADMIN || newRole === ROLES.SUPER_ADMIN) {
+      roleUpdate.admin_id = userId;
+      roleUpdate.team_id = userId;
+    }
+    await updateDoc(userRef, roleUpdate);
 
     return { success: true };
   } catch (err) {
@@ -197,10 +232,12 @@ export async function updateUserRole(userId, newRole) {
 /**
  * Get users by role
  */
-export async function getUsersByRole(role) {
+export async function getUsersByRole(role, currentUser) {
   try {
     const usersRef = collection(db, "users");
-    const q = query(usersRef, where("role", "==", role));
+    const q = isSuperAdmin(currentUser)
+      ? query(usersRef, where("role", "==", role))
+      : query(usersRef, where("role", "==", role), where("admin_id", "==", currentUser?.admin_id));
     const querySnapshot = await getDocs(q);
     const users = [];
     querySnapshot.forEach((doc) => {

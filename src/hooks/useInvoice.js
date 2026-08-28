@@ -56,6 +56,7 @@ export function useInvoice() {
       unitPrice: row.unitPrice || 0,
       unit: row.unit || "",
       qty: row.qty || 0,
+      qtsc:row.qtsc || 0,
       total: (row.unitPrice || 0) * (row.qty || 0),
     })));
   };

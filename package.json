@@ -7,6 +7,9 @@
     "dev": "vite --host",
     "build": "vite build",
     "lint": "eslint .",
+    "create:super-admin": "node createSuperAdmin.cjs",
+    "import:customers": "node importCustomersFromExcel.mjs",
+    "delete:users": "node deleteAllUsers.cjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -16,7 +19,8 @@
     "jspdf": "^4.2.1",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "react-router-dom": "^7.14.2"
+    "react-router-dom": "^7.14.2",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

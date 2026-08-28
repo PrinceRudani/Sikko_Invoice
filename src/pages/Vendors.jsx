@@ -69,7 +69,7 @@ function VendorModal({ open, onClose, onSave, initial = null, existingVendors = 
 
     const isDuplicate = existingVendors.some(
       (v) =>
-        v.name.toLowerCase().trim() === form.name.toLowerCase().trim() &&
+        String(v.name).toLowerCase().trim() === String(form.name).toLowerCase().trim() &&
         v.id !== initial?.id
     );
 
@@ -406,12 +406,12 @@ export default function Vendors() {
   });
 
   const filtered = vendors.filter((v) => {
-    const q = search.toLowerCase();
+    const q = String(search).toLowerCase();
     return (
-      v.name.toLowerCase().includes(q) ||
-      v.phone?.includes(search) ||
-      v.email?.toLowerCase().includes(q) ||
-      v.address?.toLowerCase().includes(q)
+      String(v.name).toLowerCase().includes(q) ||
+      String(v.phone).includes(search) ||
+      String(v.email).toLowerCase().includes(q) ||
+      String(v.address).toLowerCase().includes(q)
     );
   });
 

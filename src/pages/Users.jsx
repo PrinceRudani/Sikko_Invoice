@@ -10,6 +10,7 @@ import {
   toggleUserStatus,
 } from "../services/userManagementService";
 import { ROLES, ROLE_OPTIONS, ROLE_LABELS } from "../utils/rolePermissions";
+import ReactDOM from "react-dom";
 
 export default function Users() {
   const { user } = useAuth();
@@ -58,7 +59,7 @@ export default function Users() {
 
   const fetchUsers = async () => {
     setLoading(true);
-    const result = await getAllUsers();
+    const result = await getAllUsers(user);
     if (result.success) {
       // Filter out the current admin user from the list for better UX
       const otherUsers = result.data.filter((u) => u.id !== user?.id);
@@ -243,6 +244,8 @@ export default function Users() {
     "inline-flex items-center justify-center rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 active:scale-95";
 
   return (
+    <div >
+    
     <div className={pageShellClass}>
       <div className="relative z-10 mx-auto max-w-7xl space-y-8">
         {/* Header */}
@@ -616,9 +619,12 @@ export default function Users() {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
+
+    </div>
+          {/* Delete Confirmation Modal */}
       {showDeleteModal && deleteConfirmUser && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
+        ReactDOM.createPortal(
+        <div className="fixed top-0 left-0 inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fade-in">
           <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 animate-scale-in text-center">
             <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-rose-50 text-rose-600 mx-auto">
               <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
@@ -639,8 +645,9 @@ export default function Users() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,document.body)
       )}
     </div>
+
   );
 }

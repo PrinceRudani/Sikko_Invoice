@@ -2,19 +2,21 @@
 // ─── Central Role-Based Permission System ────────────────────────────
 
 export const ROLES = {
+  SUPER_ADMIN: "super_admin",
   ADMIN: "admin",
   ACCOUNTANT: "accountant",
   SALES: "sales",
 };
 
 export const ROLE_LABELS = {
+  [ROLES.SUPER_ADMIN]: "Super Admin",
   [ROLES.ADMIN]: "Admin",
   [ROLES.ACCOUNTANT]: "Accountant",
   [ROLES.SALES]: "Sales",
 };
 
 export const ROLE_OPTIONS = [
-  { value: ROLES.ADMIN, label: "Admin", description: "Full system access" },
+  { value: ROLES.ADMIN, label: "Admin", description: "Manage your own team and invoices" },
   { value: ROLES.ACCOUNTANT, label: "Accountant", description: "Full invoice & financial access" },
   { value: ROLES.SALES, label: "Sales", description: "Sales invoice access only" },
 ];
@@ -27,7 +29,18 @@ export const ROLE_OPTIONS = [
 export function canCreateInvoice(user) {
   if (!user?.role) return false;
   // Admin and Sales can create invoices; Accounts can review/update existing invoices
-  return user.role === ROLES.ADMIN || user.role === ROLES.SALES;
+  return user.role === ROLES.SUPER_ADMIN || user.role === ROLES.ADMIN || user.role === ROLES.SALES;
+}
+
+export function isSuperAdmin(user) {
+  return user?.role === ROLES.SUPER_ADMIN;
+}
+
+export function sameTeam(user, record) {
+  if (!user?.id || !record) return false;
+  if (isSuperAdmin(user)) return true;
+  if (user.role === ROLES.ACCOUNTANT) return true;
+  return Boolean(user.admin_id && record.admin_id === user.admin_id);
 }
 
 /**
@@ -39,15 +52,17 @@ export function canViewInvoice(user, invoice) {
   if (!user?.role) return false;
   const role = user.role;
 
-  // Admin and Accountant can view any invoice
-  if (role === ROLES.ADMIN || role === ROLES.ACCOUNTANT) return true;
+  if (role === ROLES.SUPER_ADMIN || role === ROLES.ACCOUNTANT) return true;
 
-  // Sales can only view invoices they created OR invoices tagged as sales
+  if (role === ROLES.ADMIN && sameTeam(user, invoice)) return true;
+
+  // Sales can only view records created from their own account.
   if (role === ROLES.SALES) {
     if (invoice?.createdByUserId === user.id) return true;
-    if (invoice?.createdByRole === ROLES.SALES) return true;
+    if (invoice?.creatorEmail && invoice.creatorEmail === user.email) return true;
     return false;
   }
+
   return false;
 }
 
@@ -60,15 +75,13 @@ export function canEditInvoice(user, invoice) {
   if (!user?.role) return false;
   const role = user.role;
 
-  // Admin and Accountant have full edit access
-  if (role === ROLES.ADMIN || role === ROLES.ACCOUNTANT) return true;
+  if (role === ROLES.SUPER_ADMIN || role === ROLES.ACCOUNTANT) return true;
+  if (role === ROLES.ADMIN && sameTeam(user, invoice)) return true;
 
-  // Sales can only edit invoices they created OR invoices tagged as sales
+  // Sales can only edit invoices and purchase orders they created.
   if (role === ROLES.SALES) {
-    // Can edit if they created this invoice
     if (invoice?.createdByUserId === user.id) return true;
-    // Can edit if invoice was created by a sales role
-    if (invoice?.createdByRole === ROLES.SALES) return true;
+    if (invoice?.creatorEmail && invoice.creatorEmail === user.email) return true;
     return false;
   }
 
@@ -84,12 +97,13 @@ export function canDeleteInvoice(user, invoice) {
   if (!user?.role) return false;
   const role = user.role;
 
-  // Admin and Accountant can delete any invoice
-  if (role === ROLES.ADMIN || role === ROLES.ACCOUNTANT) return true;
+  if (role === ROLES.SUPER_ADMIN || role === ROLES.ACCOUNTANT) return true;
+  if (role === ROLES.ADMIN && sameTeam(user, invoice)) return true;
 
-  // Sales can only delete their own invoices
+  // Sales can only delete invoices and purchase orders they created.
   if (role === ROLES.SALES) {
     if (invoice?.createdByUserId === user.id) return true;
+    if (invoice?.creatorEmail && invoice.creatorEmail === user.email) return true;
     return false;
   }
 
@@ -101,7 +115,7 @@ export function canDeleteInvoice(user, invoice) {
  */
 export function canManageUsers(user) {
   if (!user?.role) return false;
-  return user.role === ROLES.ADMIN;
+  return user.role === ROLES.SUPER_ADMIN || user.role === ROLES.ADMIN;
 }
 
 /**
@@ -109,7 +123,7 @@ export function canManageUsers(user) {
  */
 export function canAccessSettings(user) {
   if (!user?.role) return false;
-  return user.role === ROLES.ADMIN || user.role === ROLES.ACCOUNTANT;
+  return user.role === ROLES.SUPER_ADMIN || user.role === ROLES.ADMIN || user.role === ROLES.ACCOUNTANT;
 }
 
 /**
@@ -127,12 +141,12 @@ export function canGenerateReports(user) {
  */
 export function canManageCustomers(user) {
   if (!user?.role) return false;
-  return user.role === ROLES.ADMIN;
+  return user.role === ROLES.SUPER_ADMIN || user.role === ROLES.ADMIN;
 }
 
 export function canManageProducts(user) {
   if (!user?.role) return false;
-  return user.role === ROLES.ADMIN;
+  return user.role === ROLES.SUPER_ADMIN || user.role === ROLES.ADMIN;
 }
 
 /**
@@ -144,11 +158,11 @@ export function getDenialReason(action, user) {
     case "create_invoice":
       return `Only Admin and Sales users can create invoices.`;
     case "view_invoice":
-      return `${role} users can only view invoices they created.`;
+      return `${role} users can only view records they created.`;
     case "edit_invoice":
-      return `${role} users can only edit invoices they created or sales-tagged invoices.`;
+      return `${role} users can only edit records they created.`;
     case "delete_invoice":
-      return `${role} users can only delete invoices they created.`;
+      return `${role} users can only delete records they created.`;
     case "create_non_sales_invoice":
       return `${role} users can only create sales invoices.`;
     case "manage_users":

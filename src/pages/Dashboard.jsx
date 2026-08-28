@@ -488,7 +488,7 @@ export default function Dashboard() {
         <div className="bg-white rounded-xl border border-gray-200 p-3 md:p-5 lg:w-[300px] flex-shrink-0">
           <div className="flex items-center justify-between mb-3 gap-2">
             <h3 className="text-sm font-bold text-gray-900">Top Customers by Revenue</h3>
-            {user?.role === ROLES.ADMIN && (
+            {(user?.role === ROLES.ADMIN || user?.role === ROLES.SUPER_ADMIN) && (
               <button onClick={() => nav("customers")} className="text-xs text-blue-600 font-semibold hover:underline">View all</button>
             )}
           </div>

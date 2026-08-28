@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from
 import { AuthProvider } from "./context/AuthContext";
 import { AppProvider } from "./context/AppContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AppErrorBoundary from "./components/AppErrorBoundary";
 import MainLayout from "./layouts/MainLayout";
 import AuthLayout from "./layouts/AuthLayout";
 import Login from "./pages/Login";
@@ -16,6 +17,7 @@ import PurchaseOrder from "./pages/PurchaseOrder";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Users from "./pages/Users";
+import { ROLES } from "./utils/rolePermissions";
 
 function AppRoutes() {
   const navigate = useNavigate();
@@ -27,7 +29,8 @@ function AppRoutes() {
       {/* Public routes */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
+        <Route path="/signup" element={<Navigate to="/sikko-signup-manage" replace />} />
+        <Route path="/sikko-signup-manage" element={<Signup />} />
       </Route>
 
       {/* Protected routes */}
@@ -43,9 +46,9 @@ function AppRoutes() {
         }
       >
         <Route index element={<Dashboard />} />
-        <Route path="customers" element={<ProtectedRoute requireAdmin={true}><Customers /></ProtectedRoute>} />
+        <Route path="customers" element={<ProtectedRoute requiredRoles={[ROLES.ADMIN, ROLES.SUPER_ADMIN]}><Customers /></ProtectedRoute>} />
         <Route path="vendors" element={<ProtectedRoute requireAdmin={true}><Vendors /></ProtectedRoute>} />
-        <Route path="products" element={<ProtectedRoute requireAdmin={true}><Products /></ProtectedRoute>} />
+        <Route path="products" element={<ProtectedRoute requiredRoles={[ROLES.ADMIN, ROLES.SUPER_ADMIN]}><Products /></ProtectedRoute>} />
         {/* Invoices list view */}
         <Route path="invoices" element={<InvoiceList />} />
         <Route path="invoices/list" element={<InvoiceList />} />
@@ -68,12 +71,14 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </AppProvider>
-    </AuthProvider>
+    <AppErrorBoundary>
+      <AuthProvider>
+        <AppProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </AppProvider>
+      </AuthProvider>
+    </AppErrorBoundary>
   );
 }

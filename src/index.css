@@ -52,6 +52,8 @@
 /* ── Content area ── */
 .content-area {
   background: linear-gradient(135deg, #f5f7fa 0%, #eef1f5 50%, #f0f2f5 100%);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 
 /* ── Card hover lift ── */
@@ -430,6 +432,7 @@
 }
 
 .pdf-content {
+  border-bottom: 1px solid ;
   position: relative;
   z-index: 1;
 }
@@ -523,9 +526,14 @@
    removes dynamic utility classes. This will force the sidebar to translate
    into view on small screens when `.mobile-open` is present. */
 @media (max-width: 767px) {
-  aside {
+  .content-area {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+    scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+  }
+
+  .app-sidebar {
     position: fixed !important;
-    top: 3rem !important; /* 48px to 56px to match mobile top bar */
+    top: 3rem !important; /* Match the 48px mobile top bar. */
     bottom: 0 !important;
     left: 0 !important;
     width: 210px !important;
@@ -537,11 +545,18 @@
     will-change: transform, opacity;
   }
   
-  aside.mobile-open {
+  .app-sidebar.mobile-open {
     transform: translateX(0) !important;
     opacity: 1 !important;
     pointer-events: auto !important;
     box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.2) !important;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .app-sidebar {
+    /* Match the 56px sm mobile top bar. */
+    top: 3.5rem !important;
   }
 }
 

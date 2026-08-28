@@ -158,12 +158,6 @@ export default function Login() {
           </button>
         </form>
 
-        <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-center gap-2">
-          <span className="text-xs text-white/50 font-medium">New Employee?</span>
-          <Link to="/signup" className="text-xs text-blue-400 font-bold hover:text-blue-300 transition-colors uppercase tracking-wider">
-            Request Access
-          </Link>
-        </div>
       </div>
 
       {/* Footer */}

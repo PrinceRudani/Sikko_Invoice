@@ -22,30 +22,50 @@ export function AuthProvider({ children }) {
       console.log("Auth state changed, user:", firebaseUser?.email);
       try {
         if (firebaseUser) {
-          // Immediately set loading to false - user is authenticated
-          setLoading(false);
-
-          // Fetch full user data from Firestore in background
+          // Keep protected routes waiting until the full app user is ready.
           const snap = await getDoc(doc(db, "users", firebaseUser.uid));
           const userData = snap.exists() ? snap.data() : {};
           console.log("User data from Firestore:", userData);
           
           // Backward compatibility: convert "accounts" to "accountant"
-          let userRole = userData.role || ROLES.SALES;
+          let userRole = String(userData.role || ROLES.SALES).trim().toLowerCase();
           if (userRole === "accounts") {
             userRole = ROLES.ACCOUNTANT; // "accountant"
           }
+          if (!Object.values(ROLES).includes(userRole)) {
+            userRole = ROLES.SALES;
+          }
+
+          // An admin owns its own workspace. Child users inherit these IDs
+          // when they are created by that admin.
+          const adminId = userData.admin_id || (
+            userRole === ROLES.ADMIN || userRole === ROLES.SUPER_ADMIN
+              ? firebaseUser.uid
+              : ""
+          );
+          const teamId = userData.team_id || adminId;
+
+          if ((userRole === ROLES.ADMIN || userRole === ROLES.SUPER_ADMIN)
+            && (!userData.admin_id || !userData.team_id)) {
+            await setDoc(doc(db, "users", firebaseUser.uid), {
+              admin_id: adminId,
+              team_id: teamId,
+            }, { merge: true });
+          }
           
           const newUser = {
+            ...userData,
             id: firebaseUser.uid,
-            name: firebaseUser.displayName,
+            name: userData.name || firebaseUser.displayName,
             email: firebaseUser.email,
             role: userRole,
             empId: userData.empId || "",
-            ...userData,
+            admin_id: adminId,
+            team_id: teamId,
           };
           
           setUser(newUser);
+          setLoading(false);
           
           // Notify any waiters that the user has been set
           userSetResolversRef.current.forEach(resolver => resolver());
@@ -72,7 +92,8 @@ export function AuthProvider({ children }) {
 
       // Validate role
       const validRoles = Object.values(ROLES);
-      const assignedRole = validRoles.includes(role) ? role : ROLES.SALES;
+      // Public registration cannot grant privileged roles or join another team.
+      const assignedRole = ROLES.SALES;
 
       const result = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(result.user, { displayName: name });
@@ -81,6 +102,8 @@ export function AuthProvider({ children }) {
         email,
         empId: empId || "",
         role: assignedRole,
+        admin_id: result.user.uid,
+        team_id: result.user.uid,
         createdAt: new Date().toISOString(),
       });
       return { success: true };
@@ -147,7 +170,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, signup, login, logout, getRoleLabel }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, logout, getRoleLabel }}>
       {children}
     </AuthContext.Provider>
   );
